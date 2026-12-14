@@ -388,6 +388,7 @@ int toggle_HB(bool enable) {
 }
 
 int setup_param(void) {
+    Serial.println("Setting up Parameters");
     init_param_struct();
     return 0;
 

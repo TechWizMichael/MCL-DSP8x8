@@ -209,11 +209,13 @@ int write_gain(int channel) {
     }
 
     float value = dsp_settings.ch[channel].gain.gain;
+    Serial.println("Set Channel " + String(channel + 1) + " gain to " + String(value) + " dB");
     value = pow(10.0, (value/20.0)); // convert to linear gain
 
     uint16_t address = gain_addr[channel];
 
     write_param(address, value);
+
 
     return 0;
 }
@@ -231,6 +233,8 @@ int write_peak_thresh(int channel) {
     if(value > 0.0) {
         value = 0.0;
     }
+
+    Serial.println("Set Channel " + String(channel + 1) + " peak limiter thresh gain to " + String(value) + " dB");
 
     // Converting to positive gain
     value = (-1.0*value) - 20.0;
@@ -257,6 +261,8 @@ int write_rms_thresh(int channel) {
     if(value > 0.0) {
         value = 0.0;
     }
+    
+    Serial.println("Set Channel " + String(channel + 1) + " RMS limiter thresh gain to " + String(value) + " dB");
 
     // Converting to positive gain
     value = (-1.0*value) - 20.0;
@@ -344,8 +350,10 @@ int toggle_heartbeat(void) {
 
     if(enable) {
         write_param_int(address, 0);
+        Serial.println("Enabling Heartbeat LED");
     } else {
         write_param_int(address, 1);
+        Serial.println("Disabling HeartbeatLED");
     }
 
     return 0;
@@ -471,13 +479,50 @@ String parse_eq(int channel, int eq, String input) {
 
     if(temp_string.equals("TYPE")) {
         temp_string = former(residual_input, next_delimiter(residual_input, DELIM_CHAR));
-        int type = temp_string.toInt();
+         
+        int type = -1;
+
+        if(temp_string.equals("AP")) {
+            type = 0;
+        } else if(temp_string.equals("LP")) {
+            type = 1;
+        } else if(temp_string.equals("HP")) {
+            type = 2;
+        } else if(temp_string.equals("PK")) {
+            type = 3;
+        } else if(temp_string.equals("LS")) {
+            type = 4;
+        } else if(temp_string.equals("HS")) {
+            type = 5;
+        } else {
+            Serial.println("INVALID TYPE");
+            return "ERROR";
+        }
 
         if (eq > 13) {
-            type = 1;
+            type = 2;
         } else if(eq > 9) {
             type = 1;
         }
+
+        String type_string = "";
+
+        switch(type) {
+            case 0:
+                type_string = "ALL-PASS";
+            case 1:
+                type_string = "LOW-PASS";
+            case 2:
+                type_string = "HIGH-PASS";
+            case 3:
+                type_string = "PEAKING";
+            case 4:
+                type_string = "LOW-SHELF";
+            case 5:
+                type_string = "HIGH-SHELF";
+        }
+
+        Serial.println("Setting channel " + String(channel + 1) + " EQ " + String(eq) + " type to " + type_string);
         
         set_eq_type(channel, eq, type);
         write_eq(channel, eq);
@@ -616,13 +661,13 @@ String parse_channel(int channel, String input){
     } else if(temp_string.equals("EN")) {
         toggle_mute(channel, 1);
         write_mute(channel);
-        Serial.println("ENABLE CHANNEL " + String(channel));
+        Serial.println("Unmuting channel " + String(channel + 1));
 
         return "READY";
     } else if(temp_string.equals("DIS")) {
         toggle_mute(channel, 0);
         write_mute(channel);
-        Serial.println("DISABLE CHANNEL 1");
+        Serial.println("Muting channel " + String(channel + 1));
 
         return "READY";
     } else if(temp_string.equals("EQ1")) {
@@ -677,7 +722,15 @@ String parse_command(String input) {
     String temp_string = former(input, index);
     String residual_input = latter(input, index);
 
-    if(temp_string.equals("MIX")){
+    if(input.equals("EN")) {
+        parse_command("CH1/EQ1/EN");
+        parse_command("CH2/EQ1/EN");
+        return "ENABLE EQ";
+    } else if(input.equals("DIS")) {
+        parse_command("CH1/EQ1/DIS");
+        parse_command("CH2/EQ1/DIS");
+        return "DISABLE EQ";
+    } else if(temp_string.equals("MIX")){
         return parse_mix(residual_input);
     } else if(temp_string.equals("GEN")){
             return parse_gen(residual_input);

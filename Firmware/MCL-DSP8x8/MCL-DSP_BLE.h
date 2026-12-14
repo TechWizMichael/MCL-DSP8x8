@@ -17,6 +17,7 @@ BLECharacteristic *pCharacteristic;
 String latest_response = "READY";
 
 void setup_BLE() {
+  Serial.println("Setting up BLE");
   if (!BLEDevice::init("MCL-DSP8x8")) {
     Serial.println("BLE initialization failed!");
     return;
@@ -36,7 +37,6 @@ void setup_BLE() {
   pAdvertising->setMinPreferred(0x06);  // functions that help with iPhone connections issue
   pAdvertising->setMaxPreferred(0x12);
   BLEDevice::startAdvertising();
-  Serial.println("BLE Started");
   return;
 }
 

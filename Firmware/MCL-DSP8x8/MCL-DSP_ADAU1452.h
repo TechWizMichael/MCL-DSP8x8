@@ -41,6 +41,7 @@ void DSP_HARD_RESET() {
 //      IO12 -> SCLK
 //      IO13 -> MISO
 void setup_ADAU1452() {
+    Serial.println("Setting Up DSP");
     pinMode(DSP_SS_PIN, OUTPUT);
     digitalWrite(DSP_SS_PIN, HIGH);
     SPI.begin();

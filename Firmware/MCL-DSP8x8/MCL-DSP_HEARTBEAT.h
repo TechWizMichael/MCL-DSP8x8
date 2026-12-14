@@ -9,6 +9,7 @@ int heartbeat_time = 1;
 bool heartbeat_mode = HIGH;
 
 void setup_heartbeat(void){
+  Serial.println("Setting up Heartbeat");
   // Initialize Heartbeat LED
   pinMode(HEARTBEAT_LED, OUTPUT);
   heartbeat_time = millis();
