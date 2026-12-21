@@ -722,15 +722,7 @@ String parse_command(String input) {
     String temp_string = former(input, index);
     String residual_input = latter(input, index);
 
-    if(input.equals("EN")) {
-        parse_command("CH1/EQ1/EN");
-        parse_command("CH2/EQ1/EN");
-        return "ENABLE EQ";
-    } else if(input.equals("DIS")) {
-        parse_command("CH1/EQ1/DIS");
-        parse_command("CH2/EQ1/DIS");
-        return "DISABLE EQ";
-    } else if(temp_string.equals("MIX")){
+    if(temp_string.equals("MIX")){
         return parse_mix(residual_input);
     } else if(temp_string.equals("GEN")){
             return parse_gen(residual_input);
