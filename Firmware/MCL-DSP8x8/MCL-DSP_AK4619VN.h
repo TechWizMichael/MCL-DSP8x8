@@ -277,18 +277,13 @@ void init_AK4619VN() {
 }
 
 void setup_AK4619VN(void){
-    
-    Serial.println("Enable Codec");
+    Serial.println("Setting up audio CODEC");
     pinMode(CODEC_EN, OUTPUT);
     digitalWrite(CODEC_EN, HIGH);
     delay(1000);
-
-    Serial.println("Enable I2C");
     Wire.begin(I2C_SDA, I2C_SCL); // SDA, SCL
-    // Wire.setClock(400000); // 400 kHz (Fast Mode)
-    Wire.setClock(100000); // 400 kHz (Fast Mode)
-    
-    Serial.println("Programming CODEC");
+    Wire.setClock(400000); // 400 kHz (Fast Mode)
+    // Wire.setClock(100000); // 400 kHz (Fast Mode)
     init_AK4619VN();
     return;
 }

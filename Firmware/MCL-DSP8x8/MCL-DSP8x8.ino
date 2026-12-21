@@ -21,7 +21,9 @@ void setup() {
   setup_AK4619VN();
   // setup_BLE();
   setup_param();
-  // setup_example_commands();
+  setup_example_commands();
+
+  Serial.println("Setup Complete");
 }
 
 void loop() {
